@@ -1,0 +1,8 @@
+.patient-visit-controls{max-width:1112px}
+.patient-slot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0 6px}
+.patient-slot{min-height:40px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:.85rem;cursor:pointer}
+.patient-slot:hover,.patient-slot:focus-visible{border-color:var(--primary);outline-color:var(--primary)}
+.patient-slot.selected{background:var(--mint);border-color:var(--primary);color:var(--primary);font-weight:700}
+.patient-book-review{padding:15px;border:1px solid var(--primary);border-radius:8px;background:var(--mint)}
+.patient-book-review p{margin:7px 0 0;font-size:.84rem}
+@media(max-width:600px){.patient-slot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

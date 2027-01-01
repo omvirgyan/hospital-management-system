@@ -1,0 +1,186 @@
+{
+  "info": {
+    "name": "Hospital - Document Storage (manual file selection)",
+    "description": "Run after the full regression suite, on configured Supabase storage. Copy patient1Id, patient1Token and patient2Token from full collection variables into this collection variables. Select a local PDF file in the upload request before running.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Document upload, download and isolation",
+      "item": [
+        {
+          "name": "Upload PDF (select file first)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code !== 201) pm.execution.setNextRequest(null);",
+                  "if (pm.response.code === 201) { const b = pm.response.json(); pm.collectionVariables.set('uploadedDocumentId', b.id); pm.test('Document ID', () => pm.expect(b.id).to.be.a('number')); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{patient1Token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/patients/{{patient1Id}}/documents",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "documentType",
+                  "value": "LAB_REPORT",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Postman storage regression",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List uploaded document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code !== 200) pm.execution.setNextRequest(null);",
+                  "if (pm.response.code === 200) { const b = pm.response.json(); pm.test('Uploaded document appears', () => pm.expect(b.some(d => d.id === Number(pm.collectionVariables.get('uploadedDocumentId')))).to.be.true); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{patient1Token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/patients/{{patient1Id}}/documents"
+          }
+        },
+        {
+          "name": "Download uploaded PDF",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code !== 200) pm.execution.setNextRequest(null);",
+                  "pm.test('Binary content returned', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('octet-stream'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{patient1Token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/patients/{{patient1Id}}/documents/{{uploadedDocumentId}}/content"
+          }
+        },
+        {
+          "name": "Other patient cannot list documents",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "if (pm.response.code !== 403) pm.execution.setNextRequest(null);",
+                  "if (pm.response.code === 403) pm.test('Clinical access denied', () => pm.expect(pm.response.json().code).to.eql('CLINICAL_ACCESS_DENIED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{patient2Token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/patients/{{patient1Id}}/documents"
+          }
+        },
+        {
+          "name": "Other patient cannot download document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "if (pm.response.code !== 403) pm.execution.setNextRequest(null);",
+                  "if (pm.response.code === 403) pm.test('Clinical access denied', () => pm.expect(pm.response.json().code).to.eql('CLINICAL_ACCESS_DENIED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{patient2Token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/patients/{{patient1Id}}/documents/{{uploadedDocumentId}}/content"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "patient1Id",
+      "value": ""
+    },
+    {
+      "key": "patient1Token",
+      "value": ""
+    },
+    {
+      "key": "patient2Token",
+      "value": ""
+    },
+    {
+      "key": "uploadedDocumentId",
+      "value": ""
+    }
+  ]
+}

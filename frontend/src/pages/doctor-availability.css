@@ -1,0 +1,12 @@
+.availability-hours-list { display: grid; gap: 0; }
+.availability-hours-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.availability-hours-row:last-child { border-bottom: 0; }
+.availability-hours-row > div:first-child { display: grid; gap: .3rem; }
+.availability-hours-row span { color: var(--muted); font-size: .9rem; }
+.availability-hours-actions, .availability-form-actions, .availability-confirm > div { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.availability-hours-actions { justify-content: flex-end; }
+.availability-hours-actions button { padding: .25rem; border: 0; background: none; color: var(--primary); font-weight: 700; cursor: pointer; white-space: nowrap; }
+.availability-hours-actions button:hover { text-decoration: underline; }
+.availability-confirm { margin-top: 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.availability-confirm p { margin: 0 0 .75rem; }
+@media (max-width: 620px) { .availability-hours-row { align-items: flex-start; flex-direction: column; } }

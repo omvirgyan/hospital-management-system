@@ -1,0 +1,24 @@
+.doctor-schedule-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(285px,.8fr);gap:20px}
+.doctor-schedule-grid>.card{box-shadow:none}
+.doctor-week-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.doctor-week-toolbar strong{font-family:'DM Sans',sans-serif;color:var(--ink)}
+.doctor-week-toolbar>div{display:flex;gap:5px}
+.doctor-week-toolbar button{min-height:31px;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
+.doctor-week-toolbar button:hover{border-color:var(--primary)}
+.doctor-week-scroll{overflow-x:auto}
+.doctor-week-head,.doctor-week-row{display:grid;grid-template-columns:58px repeat(7,minmax(83px,1fr));min-width:650px}
+.doctor-week-head{padding-bottom:12px;color:var(--muted);font-size:.76rem;text-align:center}
+.doctor-week-row{min-height:71px;border-top:1px solid var(--line)}
+.doctor-week-row time{padding-top:10px;color:var(--muted);font-size:.75rem}
+.doctor-week-cell{min-width:0;border-left:1px solid var(--line);padding:3px}
+.doctor-week-cell>a{display:block;padding:5px;border-radius:5px;background:var(--mint);color:var(--ink)}
+.doctor-week-cell strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.72rem}
+.doctor-week-cell small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.65rem;color:var(--muted)}
+.doctor-agenda-card h2{font-family:'DM Sans',sans-serif;font-size:17px;margin:0 0 18px}
+.doctor-agenda-list>a{display:grid;grid-template-columns:65px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-top:1px solid var(--line);color:var(--ink)}
+.doctor-agenda-list time{font-size:.69rem;color:var(--muted)}
+.doctor-agenda-list time strong{display:block;font-size:.83rem;color:var(--primary)}
+.doctor-agenda-list span>strong{display:block;font-size:.78rem}
+.doctor-agenda-list small{display:block;margin:3px 0;font-size:.7rem;color:var(--muted)}
+.doctor-agenda-list .badge{font-size:.62rem}
+@media(max-width:1000px){.doctor-schedule-grid{grid-template-columns:1fr}}

@@ -1,0 +1,193 @@
+{
+  "info": {
+    "name": "Hospital - Patient and Doctor Onboarding",
+    "description": "Run the requests in order with Postman Collection Runner. Set adminEmail and adminPassword in collection variables before running. The first request generates fresh patient/doctor identities for each run.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Register patient",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const suffix = Date.now().toString(36) + Math.floor(Math.random() * 1000000).toString(36);",
+              "['applicationId', 'doctorId', 'patientToken', 'adminToken', 'doctorToken'].forEach(key => pm.collectionVariables.set(key, ''));",
+              "pm.collectionVariables.set('patientEmail', 'patient+' + suffix + '@example.test');",
+              "pm.collectionVariables.set('doctorEmail', 'doctor+' + suffix + '@example.test');",
+              "pm.collectionVariables.set('doctorLicense', 'LIC-' + suffix.toUpperCase());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Patient registered (201)', () => pm.response.to.have.status(201));",
+              "const body = pm.response.json();",
+              "pm.test('Patient token returned', () => { pm.expect(body.accessToken).to.be.a('string').and.not.empty; pm.expect(body.role).to.eql('PATIENT'); });",
+              "if (pm.response.code === 201 && body.accessToken) pm.collectionVariables.set('patientToken', body.accessToken);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Patient\",\n  \"dateOfBirth\": \"1995-05-10\",\n  \"email\": \"{{patientEmail}}\",\n  \"password\": \"{{patientPassword}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/auth/register"
+      }
+    },
+    {
+      "name": "2. Submit doctor application",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Doctor application submitted (201)', () => pm.response.to.have.status(201));",
+            "const body = pm.response.json();",
+            "pm.test('Application ID and pending status returned', () => { pm.expect(body.id).to.be.a('number'); pm.expect(body.status).to.eql('PENDING'); });",
+            "if (pm.response.code === 201 && body.id) pm.collectionVariables.set('applicationId', body.id);"
+          ]
+        }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Doctor\",\n  \"email\": \"{{doctorEmail}}\",\n  \"specialization\": \"Cardiology\",\n  \"qualification\": \"MD\",\n  \"licenseNumber\": \"{{doctorLicense}}\",\n  \"phone\": \"9876543210\",\n  \"password\": \"{{doctorPassword}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/doctor-applications"
+      }
+    },
+    {
+      "name": "3. Login as hospital admin",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Admin login succeeds (200)', () => pm.response.to.have.status(200));",
+            "const body = pm.response.json();",
+            "pm.test('Admin token returned', () => { pm.expect(body.role).to.eql('HOSPITAL_ADMIN'); pm.expect(body.accessToken).to.be.a('string').and.not.empty; });",
+            "if (pm.response.code === 200 && body.accessToken) pm.collectionVariables.set('adminToken', body.accessToken);"
+          ]
+        }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/auth/login"
+      }
+    },
+    {
+      "name": "4. Approve doctor application",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Doctor approved (200)', () => pm.response.to.have.status(200));",
+            "const body = pm.response.json();",
+            "pm.test('Active doctor profile returned', () => { pm.expect(body.id).to.be.a('number'); pm.expect(body.status).to.eql('ACTIVE'); });",
+            "if (pm.response.code === 200 && body.id) pm.collectionVariables.set('doctorId', body.id);"
+          ]
+        }
+      }],
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/api/v1/doctor-applications/{{applicationId}}/approve"
+      }
+    },
+    {
+      "name": "5. Login as approved doctor",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Doctor login succeeds (200)', () => pm.response.to.have.status(200));",
+            "const body = pm.response.json();",
+            "pm.test('Doctor token returned', () => { pm.expect(body.role).to.eql('DOCTOR'); pm.expect(body.accessToken).to.be.a('string').and.not.empty; });",
+            "if (pm.response.code === 200 && body.accessToken) pm.collectionVariables.set('doctorToken', body.accessToken);"
+          ]
+        }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{doctorEmail}}\",\n  \"password\": \"{{doctorPassword}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/auth/login"
+      }
+    },
+    {
+      "name": "6. Verify doctor account",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Doctor identity available (200)', () => pm.response.to.have.status(200));",
+            "const body = pm.response.json();",
+            "pm.test('Correct doctor account', () => { pm.expect(body.email).to.eql(pm.collectionVariables.get('doctorEmail')); pm.expect(body.role).to.eql('DOCTOR'); });"
+          ]
+        }
+      }],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{doctorToken}}" }],
+        "url": "{{baseUrl}}/api/v1/auth/me"
+      }
+    },
+    {
+      "name": "7. Verify patient account",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Patient identity available (200)', () => pm.response.to.have.status(200));",
+            "const body = pm.response.json();",
+            "pm.test('Correct patient account', () => { pm.expect(body.email).to.eql(pm.collectionVariables.get('patientEmail')); pm.expect(body.role).to.eql('PATIENT'); });"
+          ]
+        }
+      }],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+        "url": "{{baseUrl}}/api/v1/auth/me"
+      }
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "adminEmail", "value": "" },
+    { "key": "adminPassword", "value": "" },
+    { "key": "patientPassword", "value": "Password123!" },
+    { "key": "doctorPassword", "value": "Password123!" },
+    { "key": "patientEmail", "value": "" },
+    { "key": "doctorEmail", "value": "" },
+    { "key": "doctorLicense", "value": "" },
+    { "key": "applicationId", "value": "" },
+    { "key": "doctorId", "value": "" },
+    { "key": "patientToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "doctorToken", "value": "" }
+  ]
+}
